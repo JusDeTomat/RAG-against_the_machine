@@ -10,8 +10,14 @@ from src.models import MinimalSource
 
 
 class Retriever:
+    """Retrieve character-indexed source ranges from a processed BM25 index."""
 
     def __init__(self, processed_dir: str = "data/processed") -> None:
+        """Load chunks and the BM25 index from a processed directory.
+
+        Args:
+            processed_dir: Directory containing ``chunks.json`` and ``bm25.pkl``.
+        """
         folder = Path(processed_dir)
         with open(folder / "chunks.json", encoding="utf-8") as f:
             self.chunks: list[dict[str, Any]] = json.load(f)
@@ -19,6 +25,16 @@ class Retriever:
             self.bm25 = pickle.load(f)
 
     def search(self, query: str, k: int = 10) -> list[MinimalSource]:
+        """Return the highest-ranked source ranges for a query.
+
+        Args:
+            query: Search query text.
+            k: Maximum number of source ranges to return.
+
+        Returns:
+            Ranked minimal source ranges, or an empty list for an empty query
+            or a non-positive result count.
+        """
         tokens = tokenize(query)
         if not tokens or k <= 0:
             return []
@@ -36,11 +52,18 @@ class Retriever:
 
 def search(query: str, k: int = 10,
            processed_dir: str = "data/processed") -> None:
+    """Search the processed index and print source locations.
+
+    Args:
+        query: Search query text.
+        k: Maximum number of source ranges to print.
+        processed_dir: Directory containing the processed search index.
+    """
     if not str(query).strip():
         print("Error: empty query")
         return
-    if k <= 0:
-        print("Error: k must be > 0")
+    if not isinstance(k, int) or k <= 0:
+        print("Error: k must be int and k > 0")
         return
     try:
         retriever = Retriever(processed_dir)

@@ -7,9 +7,20 @@ MAX_CHUNK_SIZE = 2000
 
 
 class Chunk:
+    """Split Markdown and Python files into overlapping character-indexed chunks."""
 
     def __init__(self, chunk_size: int = MAX_CHUNK_SIZE,
                  chunk_overlap: int = 200) -> None:
+        """Initialize language-specific text splitters.
+
+        Args:
+            chunk_size: Maximum size of each chunk.
+            chunk_overlap: Number of characters shared by adjacent chunks.
+
+        Raises:
+            ValueError: If chunk size exceeds the configured limit or overlap
+                is not smaller than chunk size.
+        """
         if chunk_size > MAX_CHUNK_SIZE:
             raise ValueError(f"chunk_size must be <= {MAX_CHUNK_SIZE}")
         if chunk_overlap >= chunk_size:
@@ -32,10 +43,22 @@ class Chunk:
         }
 
     def read_file(self, path_file: str) -> str:
+        """Read a source file as UTF-8 text."""
         with open(path_file, encoding="utf-8", newline="") as f:
             return f.read()
 
     def create_chunk(self, path_file: str) -> list[dict[str, Any]]:
+        """Split a supported file into character-indexed chunk dictionaries.
+
+        Unsupported file types and files that cannot be decoded or read return
+        an empty list.
+
+        Args:
+            path_file: Path to the source file.
+
+        Returns:
+            Chunk data containing file path, character offsets, and text.
+        """
         splitter = self.splitters.get(Path(path_file).suffix)
         if splitter is None:
             return []

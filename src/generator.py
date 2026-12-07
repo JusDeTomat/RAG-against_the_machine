@@ -26,10 +26,18 @@ SYSTEM_PROMPT = (
 
 
 class Generator:
+    """Load a language model and generate answers grounded in source excerpts."""
 
     def __init__(self, model_name: str = MODEL_NAME,
                  max_context_tokens: int = 3000,
                  max_new_tokens: int = 256) -> None:
+        """Load the tokenizer and model.
+
+        Args:
+            model_name: Hugging Face model identifier.
+            max_context_tokens: Maximum number of context tokens.
+            max_new_tokens: Maximum number of tokens generated per answer.
+        """
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.tokenizer: Any = AutoTokenizer.from_pretrained(model_name)
@@ -40,6 +48,7 @@ class Generator:
         self._files: dict[str, str] = {}
 
     def read_snippet(self, source: MinimalSource) -> str:
+        """Read and cache the text range referenced by a source."""
         path = source.file_path
         if path not in self._files:
             try:
@@ -51,6 +60,14 @@ class Generator:
                                  source.last_character_index]
 
     def build_context(self, sources: list[MinimalSource]) -> str:
+        """Build a bounded context string from retrieved sources.
+
+        Args:
+            sources: Source ranges to include.
+
+        Returns:
+            Source excerpts labeled with their file paths.
+        """
         parts: list[str] = []
         budget = self.max_context_tokens
         for source in sources:
@@ -67,6 +84,15 @@ class Generator:
         return "\n\n".join(parts)
 
     def answer(self, question: str, sources: list[MinimalSource]) -> str:
+        """Generate an answer to a question using the supplied sources.
+
+        Args:
+            question: User question.
+            sources: Retrieved source ranges to use as context.
+
+        Returns:
+            Generated answer with surrounding whitespace removed.
+        """
         import torch
 
         context = self.build_context(sources)
@@ -95,11 +121,18 @@ class Generator:
 
 def answer(query: str, k: int = 5,
            processed_dir: str = "data/processed") -> None:
+    """Retrieve sources and generate an answer for a single query.
+
+    Args:
+        query: Question to answer.
+        k: Maximum number of retrieved sources.
+        processed_dir: Directory containing the processed search index.
+    """
     if not str(query).strip():
         print("Error: empty query")
         return
-    if k <= 0:
-        print("Error: k must be > 0")
+    if not isinstance(k, int) or k <= 0:
+        print("Error: k must be int and k > 0")
         return
     try:
         retriever = Retriever(processed_dir)
@@ -124,6 +157,12 @@ def answer(query: str, k: int = 5,
 def answer_dataset(student_search_results_path: str,
                    save_directory: str =
                    "data/output/search_results_and_answer") -> None:
+    """Generate answers for saved search results and write the combined output.
+
+    Args:
+        student_search_results_path: Path to student search results JSON.
+        save_directory: Directory in which to write answers.
+    """
     try:
         with open(student_search_results_path, encoding="utf-8") as f:
             student = StudentSearchResults.model_validate_json(f.read())

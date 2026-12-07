@@ -20,6 +20,14 @@ STOP_WORDS = {
 
 
 def tokenize(text: str) -> list[str]:
+    """Normalize text and split identifiers for BM25 indexing and retrieval.
+
+    Args:
+        text: Text to tokenize.
+
+    Returns:
+        Lowercase tokens without configured stop words.
+    """
     tokens: list[str] = []
     for word in re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", text):
         tokens.append(word.lower())
@@ -35,6 +43,15 @@ def index(max_chunk_size: int = 2000,
           output_dir: str = "data/processed",
           k1: float = 1.5,
           b: float = 0.75) -> None:
+    """Chunk source files and build a persisted BM25 index.
+
+    Args:
+        max_chunk_size: Maximum size of each source chunk.
+        raw_dir: Directory containing source files.
+        output_dir: Directory in which to write chunks and the BM25 index.
+        k1: BM25 term-frequency scaling parameter.
+        b: BM25 document-length normalization parameter.
+    """
     if not Path(raw_dir).is_dir():
         print(f"Error: folder not found: {raw_dir}")
         return
