@@ -26,7 +26,8 @@ SYSTEM_PROMPT = (
 
 
 class Generator:
-    """Load a language model and generate answers grounded in source excerpts."""
+    """Load a language model and generate answers grounded in source
+    excerpts."""
 
     def __init__(self, model_name: str = MODEL_NAME,
                  max_context_tokens: int = 3000,

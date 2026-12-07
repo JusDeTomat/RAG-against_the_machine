@@ -7,9 +7,11 @@ MAX_CHUNK_SIZE = 2000
 
 
 class Chunk:
-    """Split Markdown and Python files into overlapping character-indexed chunks."""
+    """Split Markdown and Python files into
+    overlapping character-indexed chunks."""
 
-    def __init__(self, chunk_size: int = MAX_CHUNK_SIZE,
+    def __init__(self,
+                 chunk_size: int = MAX_CHUNK_SIZE,
                  chunk_overlap: int = 200) -> None:
         """Initialize language-specific text splitters.
 

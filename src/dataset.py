@@ -107,7 +107,7 @@ def _recall_at_k(retrieved: dict[str, list[MinimalSource]],
         k: Maximum number of retrieved sources to consider per question.
 
     Returns:
-        Mean recall across answered questions with at least one expected 
+        Mean recall across answered questions with at least one expected
         source.
     """
     scores: list[float] = []

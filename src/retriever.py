@@ -16,7 +16,8 @@ class Retriever:
         """Load chunks and the BM25 index from a processed directory.
 
         Args:
-            processed_dir: Directory containing ``chunks.json`` and ``bm25.pkl``.
+            processed_dir: Directory containing ``chunks.json`` and
+            ``bm25.pkl``.
         """
         folder = Path(processed_dir)
         with open(folder / "chunks.json", encoding="utf-8") as f:
