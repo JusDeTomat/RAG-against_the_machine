@@ -10,6 +10,8 @@ install:
 install-dataset:
 	@mkdir -p data/raw
 	@unzip vllm-0.10.1.zip -d data/raw
+	@unzip datasets_public.zip -d data/datasets/
+	@unzip moulinette.zip
 	@echo "vllm-0.10.1.zip extracted to data/raw/vllm-0.10.1"
 
 run:
